@@ -1,0 +1,6 @@
+node_modules/
+miniprogram_npm/
+*.log
+.DS_Store
+cloudfunctions/*/node_modules/
+server/node_modules/

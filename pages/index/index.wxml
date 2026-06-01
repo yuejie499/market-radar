@@ -1,0 +1,68 @@
+<view class="page">
+  <view class="topbar">
+    <view>
+      <text class="title">大盘雷达</text>
+      <text class="subtitle">{{marketStatusText}} · {{lastUpdatedText}}</text>
+    </view>
+    <button class="refresh-button" bindtap="refreshMarket" loading="{{loading}}">刷新</button>
+  </view>
+
+  <view class="notice">行情数据存在延迟，排名仅用于市场观察，不构成投资建议。</view>
+  <view class="error" wx:if="{{errorText}}">实时数据暂不可用：{{errorText}}</view>
+  <view class="warning" wx:if="{{warningText}}">{{warningText}}</view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">主要指数</text>
+      <text class="section-meta">{{dataSourceText}}</text>
+    </view>
+    <view class="index-grid">
+      <view class="index-card" wx:for="{{indices}}" wx:key="code">
+        <text class="index-name">{{item.name}}</text>
+        <text class="index-price">{{item.price}}</text>
+        <text class="index-change {{item.trendClass}}">{{item.changePctText}}</text>
+        <text class="index-amount">成交 {{item.amountText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">热门板块</text>
+      <text class="section-meta">按涨幅、成交额、热度综合排序</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-row" wx:for="{{sectors}}" wx:key="name">
+        <text class="rank-no">{{index + 1}}</text>
+        <view class="rank-main">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="rank-sub">龙头 {{item.leadingStock}} · 成交 {{item.amountText}}</text>
+        </view>
+        <view class="rank-side">
+          <text class="{{item.trendClass}}">{{item.changePctText}}</text>
+          <text class="score">热度 {{item.score}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">热门个股</text>
+      <text class="section-meta">Top 10</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-row" wx:for="{{stocks}}" wx:key="code">
+        <text class="rank-no">{{index + 1}}</text>
+        <view class="rank-main">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="rank-sub">{{item.code}} · {{item.sector}} · 成交 {{item.amountText}}</text>
+        </view>
+        <view class="rank-side">
+          <text class="price">{{item.price}}</text>
+          <text class="{{item.trendClass}}">{{item.changePctText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
