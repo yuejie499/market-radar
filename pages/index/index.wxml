@@ -1,66 +1,124 @@
 <view class="page">
+  <!-- 顶部标题栏 -->
   <view class="topbar">
     <view>
       <text class="title">大盘雷达</text>
-      <text class="subtitle">{{marketStatusText}} · {{lastUpdatedText}}</text>
+      <text class="subtitle">{{lastUpdatedText}} · {{dataSourceText}}</text>
     </view>
     <button class="refresh-button" bindtap="refreshMarket" loading="{{loading}}">刷新</button>
   </view>
 
+  <!-- 交易状态条 -->
+  <view class="trade-bar trade-{{tradeStatus}}">
+    <text class="trade-dot"></text>
+    <text class="trade-text">{{marketStateText}}</text>
+  </view>
+
+  <!-- 盘面总览卡片 -->
+  <view class="overview-card">
+    <view class="overview-header">
+      <text class="overview-label">盘面总览</text>
+      <text class="overview-status {{sentimentClass}}">{{sentiment}}</text>
+    </view>
+    <view class="overview-stats">
+      <view class="overview-stat">
+        <text class="stat-value {{indicesAvgClass}}">{{indicesAvgChange}}</text>
+        <text class="stat-unit">指数均值</text>
+      </view>
+      <view class="overview-stat">
+        <text class="stat-value rise">{{upCount}}</text>
+        <text class="stat-unit">上涨</text>
+      </view>
+      <view class="overview-stat">
+        <text class="stat-value fall">{{downCount}}</text>
+        <text class="stat-unit">下跌</text>
+      </view>
+    </view>
+
+    <!-- 今日看点 -->
+    <view class="highlights" wx:if="{{highlights.length}}">
+      <view class="highlights-title">今日看点</view>
+      <view class="highlight-item" wx:for="{{highlights}}" wx:key="*this">
+        <text class="highlight-bullet"></text>
+        <text class="highlight-text">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提示 -->
   <view class="notice">行情数据存在延迟，排名仅用于市场观察，不构成投资建议。</view>
   <view class="error" wx:if="{{errorText}}">实时数据暂不可用：{{errorText}}</view>
   <view class="warning" wx:if="{{warningText}}">{{warningText}}</view>
 
+  <!-- 主要指数 -->
   <view class="section">
     <view class="section-head">
       <text class="section-title">主要指数</text>
-      <text class="section-meta">{{dataSourceText}}</text>
+      <text class="section-meta">四大标杆</text>
     </view>
     <view class="index-grid">
       <view class="index-card" wx:for="{{indices}}" wx:key="code">
         <text class="index-name">{{item.name}}</text>
-        <text class="index-price">{{item.price}}</text>
-        <text class="index-change {{item.trendClass}}">{{item.changePctText}}</text>
+        <text class="index-price {{item.trendClass}}">{{item.price}}</text>
+        <view class="index-change-row {{item.trendClass}}">
+          <text class="index-arrow">{{item.changePct > 0 ? '\u25B2' : item.changePct < 0 ? '\u25BC' : '\u25C6'}}</text>
+          <text class="index-change">{{item.changePctText}}</text>
+        </view>
         <text class="index-amount">成交 {{item.amountText}}</text>
       </view>
     </view>
   </view>
 
+  <!-- 热门板块 -->
   <view class="section">
     <view class="section-head">
       <text class="section-title">热门板块</text>
-      <text class="section-meta">按涨幅、成交额、热度综合排序</text>
+      <text class="section-meta">综合涨幅、成交额、热度排序</text>
     </view>
     <view class="rank-list">
       <view class="rank-row" wx:for="{{sectors}}" wx:key="name">
-        <text class="rank-no">{{index + 1}}</text>
+        <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
         <view class="rank-main">
-          <text class="rank-name">{{item.name}}</text>
-          <text class="rank-sub">龙头 {{item.leadingStock}} · 成交 {{item.amountText}}</text>
-        </view>
-        <view class="rank-side">
-          <text class="{{item.trendClass}}">{{item.changePctText}}</text>
-          <text class="score">热度 {{item.score}}</text>
+          <view class="rank-name-row">
+            <text class="rank-name">{{item.name}}</text>
+            <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+          </view>
+          <text class="rank-sub">龙头 {{item.leadingStock}}</text>
+          <!-- 热度条 -->
+          <view class="heat-bar-bg">
+            <view class="heat-bar-fill {{item.trendClass}}" style="width:{{item.heatRatio * 100}}%"></view>
+          </view>
+          <view class="rank-meta">
+            <text class="rank-meta-item">成交 {{item.amountText}}</text>
+            <text class="rank-meta-item">热度 {{item.score || item.heat}}</text>
+          </view>
         </view>
       </view>
     </view>
   </view>
 
+  <!-- 热门个股 -->
   <view class="section">
     <view class="section-head">
       <text class="section-title">热门个股</text>
-      <text class="section-meta">Top 10</text>
+      <text class="section-meta">综合涨幅、成交额、热度排序</text>
     </view>
     <view class="rank-list">
       <view class="rank-row" wx:for="{{stocks}}" wx:key="code">
-        <text class="rank-no">{{index + 1}}</text>
+        <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
         <view class="rank-main">
-          <text class="rank-name">{{item.name}}</text>
-          <text class="rank-sub">{{item.code}} · {{item.sector}} · 成交 {{item.amountText}}</text>
+          <view class="rank-name-row">
+            <text class="rank-name">{{item.name}}</text>
+            <text class="stock-code">{{item.code}}</text>
+            <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+          </view>
+          <view class="rank-meta">
+            <text class="rank-meta-item">{{item.sector}}</text>
+            <text class="rank-meta-item">成交 {{item.amountText}}</text>
+          </view>
         </view>
         <view class="rank-side">
-          <text class="price">{{item.price}}</text>
-          <text class="{{item.trendClass}}">{{item.changePctText}}</text>
+          <text class="stock-price {{item.trendClass}}">{{item.price}}</text>
         </view>
       </view>
     </view>
