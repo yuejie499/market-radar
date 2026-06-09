@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="topbar">
+    <view>
+      <text class="title">龙虎榜</text>
+      <text class="subtitle">{{tradeDateText || '--'}} · {{lastUpdatedText}} · {{sourceText}}</text>
+    </view>
+    <button class="refresh-button" bindtap="loadRank" loading="{{loading}}">刷新</button>
+  </view>
+
+  <view class="notice">龙虎榜通常在收盘后更新；交易中或周末会展示最近一个有数据的交易日。</view>
+
+  <view class="sortbar">
+    <view class="sort-tab {{activeSort === 'net' ? 'active' : ''}}" data-sort="net" bindtap="switchSort">净买额</view>
+    <view class="sort-tab {{activeSort === 'deal' ? 'active' : ''}}" data-sort="deal" bindtap="switchSort">成交额</view>
+    <view class="sort-tab {{activeSort === 'change' ? 'active' : ''}}" data-sort="change" bindtap="switchSort">涨幅</view>
+  </view>
+
+  <view class="error" wx:if="{{errorText}}">{{errorText}}</view>
+
+  <view class="rank-list" wx:if="{{displayList.length}}">
+    <view class="rank-row" wx:for="{{displayList}}" wx:key="code"
+      data-code="{{item.code}}" data-name="{{item.name}}" data-price="{{item.price}}"
+      data-change-pct="{{item.changePct}}" data-net-inflow="{{item.netAmount}}"
+      data-sector="{{item.reason || item.explain}}" data-market="龙虎榜" bindtap="navigateToStock">
+      <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
+      <view class="rank-main">
+        <view class="rank-name-row">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="stock-code">{{item.code}}</text>
+          <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+        </view>
+        <text class="rank-reason">{{item.reason || item.explain || '龙虎榜上榜'}}</text>
+        <view class="rank-meta">
+          <text class="rank-meta-item {{item.flowClass}}">净买 {{item.netAmountText}}</text>
+          <text class="rank-meta-item">买入 {{item.buyAmountText}}</text>
+          <text class="rank-meta-item">卖出 {{item.sellAmountText}}</text>
+          <text class="rank-meta-item">成交 {{item.dealAmountText}}</text>
+          <text class="rank-meta-item">换手 {{item.turnoverText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <text>暂无龙虎榜数据</text>
+  </view>
+</view>

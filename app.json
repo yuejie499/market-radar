@@ -1,9 +1,14 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/sectors/sectors",
+    "pages/bj-rank/bj-rank",
+    "pages/dragon-tiger/dragon-tiger",
+    "pages/sector-detail/sector-detail",
+    "pages/stock-detail/stock-detail"
   ],
   "window": {
-    "navigationBarTitleText": "\u5927\u76d8\u96f7\u8fbe",
+    "navigationBarTitleText": "大盘雷达",
     "navigationBarBackgroundColor": "#111827",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f4f6f8"

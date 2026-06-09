@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="topbar">
+    <view>
+      <text class="title">全部板块</text>
+      <text class="subtitle">{{lastUpdatedText}} · {{sourceText}} · 共{{total}}个</text>
+    </view>
+    <button class="refresh-button" bindtap="loadSectors" loading="{{loading}}">刷新</button>
+  </view>
+
+  <view class="notice">先看板块整体强弱，再点进板块看里面哪些个股在领涨或领跌。接口波动时会降级为活跃板块归纳。</view>
+
+  <view class="tabbar">
+    <view class="tab {{activeTab === 'hot' ? 'active rise-bg' : ''}}" data-tab="hot" bindtap="switchTab">
+      <text>涨幅</text>
+      <text class="tab-count">{{sectors.length}}</text>
+    </view>
+    <view class="tab {{activeTab === 'weak' ? 'active fall-bg' : ''}}" data-tab="weak" bindtap="switchTab">
+      <text>跌幅</text>
+      <text class="tab-count">{{weakSectors.length}}</text>
+    </view>
+    <view class="tab {{activeTab === 'fund' ? 'active fund-bg' : ''}}" data-tab="fund" bindtap="switchTab">
+      <text>资金</text>
+      <text class="tab-count">{{fundSectors.length}}</text>
+    </view>
+  </view>
+
+  <view class="error" wx:if="{{errorText}}">{{errorText}}</view>
+
+  <view class="sector-list" wx:if="{{displayList.length}}">
+    <view class="sector-row" wx:for="{{displayList}}" wx:key="code"
+      data-code="{{item.code}}" data-name="{{item.name}}" bindtap="navigateToSector">
+      <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
+      <view class="sector-main">
+        <view class="sector-name-row">
+          <text class="sector-name">{{item.name}}</text>
+          <text class="sector-code">{{item.code}}</text>
+          <text class="sector-change {{item.trendClass}}">{{item.changePctText}}</text>
+        </view>
+        <view class="sector-meta">
+          <text class="sector-meta-item">领涨 {{item.leadingStock || '--'}}</text>
+          <text class="sector-meta-item">成交 {{item.amountText}}</text>
+          <text class="sector-meta-item {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <text>暂无板块数据</text>
+  </view>
+</view>

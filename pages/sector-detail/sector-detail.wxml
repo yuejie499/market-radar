@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="topbar">
+    <view>
+      <text class="title">{{name}}</text>
+      <text class="subtitle">{{lastUpdatedText}} · {{sourceText || '板块成分股'}}</text>
+    </view>
+    <button class="refresh-button" bindtap="loadSector" loading="{{loading}}">刷新</button>
+  </view>
+
+  <view class="notice">看板块时先看谁领涨、谁领跌，再结合资金方向判断强弱是否集中。</view>
+
+  <view class="tabbar">
+    <view class="tab {{activeTab === 'gainers' ? 'active rise-bg' : ''}}" data-tab="gainers" bindtap="switchTab">
+      <text>领涨个股</text>
+      <text class="tab-count">{{topGainers.length}}</text>
+    </view>
+    <view class="tab {{activeTab === 'losers' ? 'active fall-bg' : ''}}" data-tab="losers" bindtap="switchTab">
+      <text>领跌个股</text>
+      <text class="tab-count">{{topLosers.length}}</text>
+    </view>
+  </view>
+
+  <view class="error" wx:if="{{errorText}}">{{errorText}}</view>
+
+  <view class="rank-list" wx:if="{{displayList.length}}">
+    <view class="rank-row" wx:for="{{displayList}}" wx:key="code"
+      data-code="{{item.code}}" data-name="{{item.name}}" data-price="{{item.price}}"
+      data-change="{{item.change}}" data-change-pct="{{item.changePct}}" data-amount="{{item.amount}}"
+      data-net-inflow="{{item.netInflow}}" data-sector="{{item.sector || name}}"
+      data-market="{{item.market || ''}}" bindtap="navigateToStock">
+      <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
+      <view class="rank-main">
+        <view class="rank-name-row">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="stock-code">{{item.code}}</text>
+          <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+        </view>
+        <view class="rank-meta">
+          <text class="rank-meta-item">{{item.sector || name}}</text>
+          <text class="rank-meta-item">成交 {{item.amountText}}</text>
+          <text class="rank-meta-item {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
+        </view>
+      </view>
+      <view class="rank-side">
+        <text class="stock-price {{item.trendClass}}">{{item.price}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <text>{{emptyText}}</text>
+  </view>
+</view>

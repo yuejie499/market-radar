@@ -5,7 +5,46 @@
       <text class="title">大盘雷达</text>
       <text class="subtitle">{{lastUpdatedText}} · {{dataSourceText}}</text>
     </view>
-    <button class="refresh-button" bindtap="refreshMarket" loading="{{loading}}">刷新</button>
+    <button class="refresh-button" bindtap="refreshDashboard" loading="{{loading}}">刷新</button>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <input class="search-input" placeholder="搜索股票名称/代码" 
+        value="{{searchKeyword}}" bindinput="onSearchInput" confirm-type="search"
+        bindconfirm="doSearch" />
+      <text class="search-clear" wx:if="{{searchKeyword}}" catchtap="clearSearch">✕</text>
+    </view>
+    <button class="search-btn" catchtap="doSearch" loading="{{searching}}">搜索</button>
+  </view>
+
+  <!-- 搜索结果（内联） -->
+  <view class="search-results" wx:if="{{searchKeyword && searchResults.length}}">
+    <view class="search-result-row" wx:for="{{searchResults}}" wx:key="code"
+      data-code="{{item.code}}" data-name="{{item.name}}" data-market="{{item.market}}"
+      data-price="{{item.price}}" data-change="{{item.change}}" data-change-pct="{{item.changePct}}"
+      data-amount="{{item.amount}}" data-net-inflow="{{item.netInflow}}"
+      data-sector="{{item.sector || item.market}}" bindtap="navigateToStock">
+      <view class="search-result-main">
+        <text class="search-result-name">{{item.name}}</text>
+        <text class="search-result-code">{{item.code}} · {{item.market}}</text>
+      </view>
+      <view class="search-result-side" wx:if="{{item.price}}">
+        <text class="search-result-price">{{item.price}}</text>
+        <text class="search-result-change {{item.changePct > 0 ? 'rise' : item.changePct < 0 ? 'fall' : 'flat'}}">{{item.changePctText}}</text>
+      </view>
+      <text class="search-result-market" wx:else>{{item.market}}</text>
+    </view>
+  </view>
+  <view class="search-empty" wx:elif="{{searching && !searchTimeout}}">
+    <text class="search-empty-text">搜索中...</text>
+  </view>
+  <view class="search-empty" wx:elif="{{searchTimeout}}">
+    <text class="search-empty-text">搜索超时，请重试</text>
+  </view>
+  <view class="search-empty" wx:elif="{{searchKeyword && searchResults.length === 0 && showSearch}}">
+    <text class="search-empty-text">未找到匹配的股票</text>
   </view>
 
   <!-- 交易状态条 -->
@@ -19,6 +58,66 @@
     <view class="overview-header">
       <text class="overview-label">盘面总览</text>
       <text class="overview-status {{sentimentClass}}">{{sentiment}}</text>
+    </view>
+    <view class="temperature-panel">
+      <view class="temperature-main">
+        <text class="temperature-score {{marketTemperatureClass}}">{{marketTemperatureScore}}</text>
+        <view class="temperature-copy">
+          <text class="temperature-label {{marketTemperatureClass}}">{{marketTemperatureLabel}}</text>
+          <text class="temperature-desc">{{marketTemperatureDesc}}</text>
+        </view>
+      </view>
+      <view class="temperature-bar">
+        <view class="temperature-fill {{marketTemperatureClass}}" style="width:{{marketTemperatureScore}}%"></view>
+      </view>
+    </view>
+    <view class="guide-grid" wx:if="{{guideCards.length}}">
+      <view class="guide-card" wx:for="{{guideCards}}" wx:key="label">
+        <text class="guide-label">{{item.label}}</text>
+        <text class="guide-value {{item.cssClass}}">{{item.value}}</text>
+        <text class="guide-desc">{{item.desc}}</text>
+      </view>
+    </view>
+    <view class="watch-panel" wx:if="{{watchSignalCards.length}}">
+      <view class="watch-head">
+        <text class="watch-title">盘面速读</text>
+        <text class="watch-sub">主线、风险、强弱</text>
+      </view>
+      <view class="watch-grid">
+        <view class="watch-card" wx:for="{{watchSignalCards}}" wx:key="label">
+          <text class="watch-label">{{item.label}}</text>
+          <text class="watch-value {{item.cssClass}}">{{item.value}}</text>
+          <text class="watch-desc">{{item.desc}}</text>
+        </view>
+      </view>
+      <view class="watch-alerts" wx:if="{{watchAlerts.length}}">
+        <view class="watch-alert" wx:for="{{watchAlerts}}" wx:key="*this">
+          <text class="watch-alert-dot"></text>
+          <text class="watch-alert-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="trend-panel" wx:if="{{marketTrend}}">
+      <view class="trend-head">
+        <view>
+          <text class="trend-title">今日大盘走势</text>
+          <text class="trend-source">{{marketTrend.sourceIndex}} · {{marketTrend.pointCount}}个分时点</text>
+        </view>
+        <text class="trend-badge {{marketTrend.cssClass}}">{{marketTrend.label}}</text>
+      </view>
+      <text class="trend-desc">{{marketTrend.desc}}</text>
+      <view class="trend-metrics">
+        <view class="trend-metric" wx:for="{{marketTrendMetrics}}" wx:key="label">
+          <text class="trend-metric-label">{{item.label}}</text>
+          <text class="trend-metric-value {{item.cssClass}}">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="data-health" wx:if="{{dataHealthItems.length}}">
+      <view class="data-health-item" wx:for="{{dataHealthItems}}" wx:key="label">
+        <text class="data-health-label">{{item.label}}</text>
+        <text class="data-health-value health-{{item.cssClass}}">{{item.value}}</text>
+      </view>
     </view>
     <view class="overview-stats">
       <view class="overview-stat">
@@ -34,6 +133,29 @@
         <text class="stat-unit">下跌</text>
       </view>
     </view>
+    <view class="fund-flow-row" wx:if="{{marketFundFlow}}">
+      <text class="fund-flow-label">市场资金方向</text>
+      <text class="fund-flow-value {{marketFundFlowClass}}">{{marketFundFlow.netInflow > 0 ? '净流入' : marketFundFlow.netInflow < 0 ? '净流出' : '持平'}} {{marketFundFlowText}}</text>
+    </view>
+
+    <!-- 涨跌分布条 -->
+    <view class="breadth-bar" wx:if="{{breadth}}">
+      <view class="breadth-up" style="width:{{breadthUpPct}}%"></view>
+      <view class="breadth-down" style="width:{{breadthDownPct}}%"></view>
+      <view class="breadth-flat" style="width:{{100 - breadthUpPct - breadthDownPct}}%"></view>
+    </view>
+    <view class="breadth-labels" wx:if="{{breadth}}">
+      <text class="breadth-label rise">{{breadth.upCount}}涨</text>
+      <text class="breadth-label fall">{{breadth.downCount}}跌</text>
+      <text class="breadth-label flat">{{breadth.flatCount}}平</text>
+    </view>
+
+    <!-- 量能分析 -->
+    <view class="volume-row" wx:if="{{volumeStatus}}">
+      <text class="volume-label">量能</text>
+      <text class="volume-status {{volumeStatusClass}}">{{volumeStatus}}</text>
+      <text class="volume-detail">全市场成交 {{totalAmountText}}</text>
+    </view>
 
     <!-- 今日看点 -->
     <view class="highlights" wx:if="{{highlights.length}}">
@@ -45,10 +167,39 @@
     </view>
   </view>
 
-  <!-- 提示 -->
+  <!-- 龙虎榜 -->
+  <view class="section dragon-card" wx:if="{{dragonTigerItems.length}}">
+    <view class="section-head">
+      <view>
+        <text class="section-title">龙虎榜</text>
+        <text class="dragon-subtitle">{{dragonTigerDateText}} · {{dragonTigerSourceText}}</text>
+      </view>
+      <button class="section-link-btn" bindtap="navigateToDragonTiger">看全部</button>
+    </view>
+    <view class="dragon-list">
+      <view class="dragon-row" wx:for="{{dragonTigerItems}}" wx:key="code"
+        data-code="{{item.code}}" data-name="{{item.name}}" data-price="{{item.price}}"
+        data-change-pct="{{item.changePct}}" data-net-inflow="{{item.netAmount}}"
+        data-sector="{{item.reason}}" bindtap="navigateToStock">
+        <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
+        <view class="dragon-main">
+          <view class="dragon-name-row">
+            <text class="dragon-name">{{item.name}}</text>
+            <text class="stock-code">{{item.code}}</text>
+            <text class="dragon-change {{item.trendClass}}">{{item.changePctText}}</text>
+          </view>
+          <text class="dragon-reason">{{item.reason || item.explain || '龙虎榜上榜'}}</text>
+        </view>
+        <view class="dragon-side">
+          <text class="dragon-flow {{item.flowClass}}">{{item.netAmountText}}</text>
+          <text class="dragon-side-label">净买额</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <view class="notice">行情数据存在延迟，排名仅用于市场观察，不构成投资建议。</view>
   <view class="error" wx:if="{{errorText}}">实时数据暂不可用：{{errorText}}</view>
-  <view class="warning" wx:if="{{warningText}}">{{warningText}}</view>
 
   <!-- 主要指数 -->
   <view class="section">
@@ -61,7 +212,7 @@
         <text class="index-name">{{item.name}}</text>
         <text class="index-price {{item.trendClass}}">{{item.price}}</text>
         <view class="index-change-row {{item.trendClass}}">
-          <text class="index-arrow">{{item.changePct > 0 ? '\u25B2' : item.changePct < 0 ? '\u25BC' : '\u25C6'}}</text>
+          <text class="index-arrow">{{item.changePct > 0 ? '▲' : item.changePct < 0 ? '▼' : '◆'}}</text>
           <text class="index-change">{{item.changePctText}}</text>
         </view>
         <text class="index-amount">成交 {{item.amountText}}</text>
@@ -69,58 +220,161 @@
     </view>
   </view>
 
-  <!-- 热门板块 -->
-  <view class="section">
-    <view class="section-head">
-      <text class="section-title">热门板块</text>
-      <text class="section-meta">综合涨幅、成交额、热度排序</text>
+  <!-- 强弱板块 -->
+  <view class="section sector-focus">
+    <view class="sector-hero" bindtap="navigateToSectors">
+      <view class="sector-hero-copy">
+        <text class="sector-eyebrow">今日板块风向</text>
+        <text class="sector-hero-title">{{sectorMetaText}} · 共{{sectorCount || '--'}}个</text>
+      </view>
+      <text class="sector-hero-action">看全部</text>
     </view>
-    <view class="rank-list">
-      <view class="rank-row" wx:for="{{sectors}}" wx:key="name">
-        <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
-        <view class="rank-main">
-          <view class="rank-name-row">
-            <text class="rank-name">{{item.name}}</text>
-            <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+    <view class="sector-lead-grid" wx:if="{{hotSectorLead || weakSectorLead}}">
+      <view class="sector-lead-card hot" wx:if="{{hotSectorLead}}" data-code="{{hotSectorLead.code}}" data-name="{{hotSectorLead.name}}" data-trend="hot" bindtap="navigateToSector">
+        <text class="sector-lead-label">最强方向</text>
+        <text class="sector-lead-name">{{hotSectorLead.name}}</text>
+        <view class="sector-lead-bottom">
+          <text class="sector-lead-change rise">{{hotSectorLead.changePctText}}</text>
+          <text class="sector-lead-stock">{{hotSectorLead.leadingStock || '--'}}</text>
+        </view>
+      </view>
+      <view class="sector-lead-card weak" wx:if="{{weakSectorLead}}" data-code="{{weakSectorLead.code}}" data-name="{{weakSectorLead.name}}" data-trend="weak" bindtap="navigateToSector">
+        <text class="sector-lead-label">最弱方向</text>
+        <text class="sector-lead-name">{{weakSectorLead.name}}</text>
+        <view class="sector-lead-bottom">
+          <text class="sector-lead-change fall">{{weakSectorLead.changePctText}}</text>
+          <text class="sector-lead-stock">{{weakSectorLead.leadingStock || '--'}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="sector-insights" wx:if="{{sectorInsights.length}}">
+      <view class="sector-insights-head">
+        <text class="sector-insights-title">6个热门板块</text>
+        <text class="sector-insights-sub">领涨股与资金方向</text>
+      </view>
+      <view class="sector-insight-row" wx:for="{{sectorInsights}}" wx:key="name"
+        data-code="{{item.code}}" data-name="{{item.name}}" data-trend="{{item.insightType}}" bindtap="navigateToSector">
+        <text class="sector-insight-tag {{item.insightType}}">{{item.insightLabel}}</text>
+        <view class="sector-insight-main">
+          <view class="sector-insight-title-row">
+            <text class="sector-insight-name">{{item.name}}</text>
+            <text class="sector-insight-change {{item.trendClass}}">{{item.changePctText}}</text>
           </view>
-          <text class="rank-sub">龙头 {{item.leadingStock}}</text>
-          <!-- 热度条 -->
-          <view class="heat-bar-bg">
-            <view class="heat-bar-fill {{item.trendClass}}" style="width:{{item.heatRatio * 100}}%"></view>
+          <text class="sector-insight-text">{{item.insightText}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="sector-compare">
+      <view class="sector-column">
+        <view class="sector-column-head">
+          <text class="sector-column-title rise">热门板块</text>
+          <text class="sector-column-meta">{{sectors.length}}个</text>
+        </view>
+        <view class="simple-list compact">
+          <view class="simple-row" wx:for="{{sectors}}" wx:key="name"
+            data-code="{{item.code}}" data-name="{{item.name}}" data-trend="hot" bindtap="navigateToSector">
+            <view class="simple-main">
+              <text class="simple-name">{{item.name}}</text>
+              <text class="simple-flow {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
+            </view>
+            <text class="simple-change {{item.trendClass}}">{{item.changePctText}}</text>
           </view>
-          <view class="rank-meta">
-            <text class="rank-meta-item">成交 {{item.amountText}}</text>
-            <text class="rank-meta-item">热度 {{item.score || item.heat}}</text>
+        </view>
+      </view>
+      <view class="sector-column">
+        <view class="sector-column-head">
+          <text class="sector-column-title fall">弱势板块</text>
+          <text class="sector-column-meta">{{weakSectors.length}}个</text>
+        </view>
+        <view class="simple-list compact">
+          <view class="simple-row weak" wx:for="{{weakSectors}}" wx:key="name"
+            data-code="{{item.code}}" data-name="{{item.name}}" data-trend="weak" bindtap="navigateToSector">
+            <view class="simple-main">
+              <text class="simple-name">{{item.name}}</text>
+              <text class="simple-flow {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
+            </view>
+            <text class="simple-change {{item.trendClass}}">{{item.changePctText}}</text>
           </view>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 热门个股 -->
+  <!-- 涨幅榜 -->
   <view class="section">
     <view class="section-head">
-      <text class="section-title">热门个股</text>
-      <text class="section-meta">综合涨幅、成交额、热度排序</text>
+      <text class="section-title">沪深涨幅榜 TOP100</text>
+      <text class="section-meta">{{gainersExpanded ? '已展开100只' : '默认显示20只'}}</text>
     </view>
     <view class="rank-list">
-      <view class="rank-row" wx:for="{{stocks}}" wx:key="code">
+      <view class="rank-row" wx:for="{{displayTopGainers}}" wx:key="code"
+        data-code="{{item.code}}" data-name="{{item.name}}" data-price="{{item.price}}"
+        data-change="{{item.change}}" data-change-pct="{{item.changePct}}" data-amount="{{item.amount}}"
+        data-net-inflow="{{item.netInflow}}" data-sector="{{item.sector}}" bindtap="navigateToStock">
         <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
         <view class="rank-main">
           <view class="rank-name-row">
             <text class="rank-name">{{item.name}}</text>
             <text class="stock-code">{{item.code}}</text>
-            <text class="rank-change {{item.trendClass}}">{{item.changePctText}}</text>
+            <text class="rank-change rise">{{item.changePctText}}</text>
           </view>
           <view class="rank-meta">
             <text class="rank-meta-item">{{item.sector}}</text>
             <text class="rank-meta-item">成交 {{item.amountText}}</text>
+            <text class="rank-meta-item {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
           </view>
         </view>
         <view class="rank-side">
-          <text class="stock-price {{item.trendClass}}">{{item.price}}</text>
+          <text class="stock-price rise">{{item.price}}</text>
         </view>
       </view>
+    </view>
+    <button class="rank-more-btn" wx:if="{{topGainers.length > 20}}" bindtap="toggleGainersExpanded">
+      {{gainersExpanded ? '收起，仅看前20' : '展开查看剩余80只'}}
+    </button>
+  </view>
+
+  <!-- 跌幅榜 -->
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">沪深跌幅榜 TOP100</text>
+      <text class="section-meta">{{losersExpanded ? '已展开100只' : '默认显示20只'}}</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-row" wx:for="{{displayTopLosers}}" wx:key="code"
+        data-code="{{item.code}}" data-name="{{item.name}}" data-price="{{item.price}}"
+        data-change="{{item.change}}" data-change-pct="{{item.changePct}}" data-amount="{{item.amount}}"
+        data-net-inflow="{{item.netInflow}}" data-sector="{{item.sector}}" bindtap="navigateToStock">
+        <text class="rank-no rank-no-{{index < 3 ? 'top' : 'normal'}}">{{index + 1}}</text>
+        <view class="rank-main">
+          <view class="rank-name-row">
+            <text class="rank-name">{{item.name}}</text>
+            <text class="stock-code">{{item.code}}</text>
+            <text class="rank-change fall">{{item.changePctText}}</text>
+          </view>
+          <view class="rank-meta">
+            <text class="rank-meta-item">{{item.sector}}</text>
+            <text class="rank-meta-item">成交 {{item.amountText}}</text>
+            <text class="rank-meta-item {{item.flowClass}}">资金 {{item.netInflow > 0 ? '流入' : item.netInflow < 0 ? '流出' : '持平'}} {{item.netInflowText}}</text>
+          </view>
+        </view>
+        <view class="rank-side">
+          <text class="stock-price fall">{{item.price}}</text>
+        </view>
+      </view>
+    </view>
+    <button class="rank-more-btn" wx:if="{{topLosers.length > 20}}" bindtap="toggleLosersExpanded">
+      {{losersExpanded ? '收起，仅看前20' : '展开查看剩余80只'}}
+    </button>
+  </view>
+
+  <view class="section bj-entry-section">
+    <view class="bj-entry" bindtap="navigateToBjRank">
+      <view>
+        <text class="bj-entry-title">北交所涨跌榜</text>
+        <text class="bj-entry-sub">{{bjRankSummaryText}}</text>
+      </view>
+      <text class="bj-entry-action">查看</text>
     </view>
   </view>
 </view>

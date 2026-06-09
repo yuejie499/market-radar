@@ -1,0 +1,143 @@
+<view class="page">
+  <!-- 加载状态 -->
+  <view class="loading-card" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="error-card" wx:elif="{{errorText}}">
+    <text class="error-text">{{errorText}}</text>
+    <button class="retry-btn" bindtap="loadStockDetail">重试</button>
+  </view>
+
+  <!-- 个股详情 -->
+  <block wx:else>
+    <!-- 头部报价 -->
+    <view class="quote-card">
+      <view class="quote-header">
+        <view class="quote-left">
+          <text class="stock-name">{{name}}</text>
+          <text class="stock-code">{{code}} · {{profile.industry || ''}}</text>
+        </view>
+        <view class="quote-right">
+          <text class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '★' : '☆'}}</text>
+        </view>
+      </view>
+      <view class="price-section">
+        <text class="big-price {{trendClass}}">{{priceText}}</text>
+        <view class="change-row">
+          <text class="change-value {{trendClass}}">{{changePctText}}</text>
+          <text class="change-detail {{trendClass}}">{{changeText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- K线图 -->
+    <view class="card">
+      <view class="card-title">技术走势</view>
+      <canvas canvas-id="kline-canvas" class="chart-canvas" style="width:100%;height:360rpx;"></canvas>
+    </view>
+
+    <!-- 核心指标 -->
+    <view class="card">
+      <view class="card-title">核心指标</view>
+      <view class="metrics-grid">
+        <view class="metric-item">
+          <text class="metric-label">总市值</text>
+          <text class="metric-value">{{marketCapText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">成交额</text>
+          <text class="metric-value">{{amountText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">主力资金</text>
+          <text class="metric-value {{netInflowClass}}">{{netInflowText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">市盈率(PE)</text>
+          <text class="metric-value">{{peText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">市净率(PB)</text>
+          <text class="metric-value">{{pbText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">换手率</text>
+          <text class="metric-value">{{turnoverText}}</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-label">量比</text>
+          <text class="metric-value">{{volumeRatioText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 今日价格区间 -->
+    <view class="card">
+      <view class="card-title">今日价格</view>
+      <view class="range-row">
+        <view class="range-item">
+          <text class="range-label">今开</text>
+          <text class="range-value">{{openText}}</text>
+        </view>
+        <view class="range-item">
+          <text class="range-label">最高</text>
+          <text class="range-value rise">{{highText}}</text>
+        </view>
+        <view class="range-item">
+          <text class="range-label">最低</text>
+          <text class="range-value fall">{{lowText}}</text>
+        </view>
+        <view class="range-item">
+          <text class="range-label">昨收</text>
+          <text class="range-value">{{preCloseText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 公司简介 -->
+    <view class="card" wx:if="{{profile}}">
+      <view class="card-title">公司概况</view>
+      <view class="profile-row" wx:if="{{profile.fullName}}">
+        <text class="profile-label">公司全称</text>
+        <text class="profile-text">{{profile.fullName}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.englishName}}">
+        <text class="profile-label">英文名称</text>
+        <text class="profile-text">{{profile.englishName}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.industry}}">
+        <text class="profile-label">所属行业</text>
+        <text class="profile-text">{{profile.industry}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.employees}}">
+        <text class="profile-label">员工人数</text>
+        <text class="profile-text">{{profile.employees}}人</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.totalCapital}}">
+        <text class="profile-label">注册资本</text>
+        <text class="profile-text">{{profile.totalCapital}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.registeredAddress}}">
+        <text class="profile-label">注册地址</text>
+        <text class="profile-text">{{profile.registeredAddress}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.website}}">
+        <text class="profile-label">公司网站</text>
+        <text class="profile-text link">{{profile.website}}</text>
+      </view>
+      <view class="profile-row" wx:if="{{profile.listingDate}}">
+        <text class="profile-label">上市日期</text>
+        <text class="profile-text">{{profile.listingDate}}</text>
+      </view>
+      <view class="profile-divider"></view>
+      <view class="profile-desc">
+        <text class="profile-desc-title">主营业务</text>
+        <text class="profile-desc-text">{{profile.mainBusiness}}</text>
+      </view>
+    </view>
+
+    <view class="notice">行情数据存在延迟，公司信息来源于东方财富F10</view>
+  </block>
+</view>
